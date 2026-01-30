@@ -1,42 +1,61 @@
-import { useState, useEffect } from 'react';
-import { stories } from '@/data/stories';
-import { worlds } from '@/data/worlds';
+import { useState } from 'react';
 import { characters } from '@/data/characters';
-import { Character, World } from '@/types/adventure';
-import { AdventureButton } from '@/components/AdventureButton';
-import { ArrowLeft, Award } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { worldConcepts } from '@/data/worldConcepts';
+import { Award, ArrowRight } from 'lucide-react';
 
 interface StoryExperienceProps {
   characterId: string;
-  worldId: string;
+  conceptId: string;
+  companionIds: string[];
   onComplete: () => void;
-  onBack: () => void;
 }
 
 export const StoryExperience = ({
   characterId,
-  worldId,
+  conceptId,
+  companionIds,
   onComplete,
-  onBack,
 }: StoryExperienceProps) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentStep, setCurrentStep] = useState(0);
   const [showCompletion, setShowCompletion] = useState(false);
 
-  const character = characters.find((c) => c.id === characterId) as Character;
-  const world = worlds.find((w) => w.id === worldId) as World;
-  const worldStories = stories[worldId] || [];
-  const currentDialogue = worldStories[currentIndex];
+  const character = characters.find((c) => c.id === characterId);
+  const allConcepts = Object.values(worldConcepts).flat();
+  const concept = allConcepts.find((c) => c.id === conceptId);
 
-  useEffect(() => {
-    // Reset when component mounts
-    setCurrentIndex(0);
-    setShowCompletion(false);
-  }, [worldId]);
+  // 示例故事对话
+  const storyDialogues = [
+    {
+      speaker: character?.name || '你',
+      avatar: character?.avatar || '👤',
+      text: `我来到了${concept?.name}，这里的景色真是太美了！`,
+      isPlayer: true,
+    },
+    {
+      speaker: '神秘向导',
+      avatar: '🧙',
+      text: `欢迎来到${concept?.name}！在这里，你将学习到${concept?.description}`,
+      isPlayer: false,
+    },
+    {
+      speaker: '神秘向导',
+      avatar: '🧙',
+      text: `你选择了${companionIds.length}位同伴与你一起探险，他们将帮助你更好地理解这个世界。`,
+      isPlayer: false,
+    },
+    {
+      speaker: character?.name || '你',
+      avatar: character?.avatar || '👤',
+      text: '让我们一起开始这场探险吧！我准备好学习新的知识了！',
+      isPlayer: true,
+    },
+  ];
+
+  const currentDialogue = storyDialogues[currentStep];
 
   const handleNext = () => {
-    if (currentIndex < worldStories.length - 1) {
-      setCurrentIndex(currentIndex + 1);
+    if (currentStep < storyDialogues.length - 1) {
+      setCurrentStep(currentStep + 1);
     } else {
       setShowCompletion(true);
     }
@@ -45,94 +64,87 @@ export const StoryExperience = ({
   if (showCompletion) {
     return (
       <div
-        className="w-full h-full flex flex-col items-center justify-center p-12 animate-slide-in"
-        style={{ background: world.gradient }}
+        className="w-full h-full flex flex-col items-center justify-center p-12 animate-fade-in"
+        style={{
+          backgroundImage: `url(${concept?.imageUrl})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
       >
-        <div className="bg-card rounded-3xl p-12 max-w-3xl text-center shadow-2xl border-4 border-primary">
+        <div className="absolute inset-0 bg-background/80 backdrop-blur-md" />
+        
+        <div className="relative z-10 max-w-3xl text-center bg-card/90 backdrop-blur-sm rounded-3xl p-12 border-2 border-primary shadow-[0_0_60px_rgba(103,156,255,0.4)]">
           <div className="flex justify-center mb-8">
-            <div className="w-32 h-32 bg-gradient-to-br from-primary to-primary-dark rounded-full flex items-center justify-center animate-bounce-gentle">
+            <div className="w-32 h-32 bg-gradient-to-br from-primary to-secondary rounded-full flex items-center justify-center animate-scale-in">
               <Award className="w-20 h-20 text-primary-foreground" />
             </div>
           </div>
 
-          <h1 className="text-5xl font-bold text-foreground mb-6">
-            恭喜你完成了探险！
-          </h1>
-
-          <div className="text-8xl mb-6">{world.emoji}</div>
-
-          <p className="text-3xl text-muted-foreground mb-8">
-            你学到了宝贵的一课：<span className="font-bold text-primary">{world.lesson}</span>
+          <h1 className="text-6xl font-bold text-foreground mb-6">探险完成！</h1>
+          <p className="text-2xl text-muted-foreground mb-8">
+            恭喜你完成了{concept?.name}的探险
+          </p>
+          <p className="text-xl text-muted-foreground mb-12">
+            你学到了：{concept?.description}
           </p>
 
-          <p className="text-2xl text-muted-foreground mb-12">{world.description}</p>
-
-          <AdventureButton size="large" onClick={onComplete}>
-            返回地图继续探险
-          </AdventureButton>
+          <button
+            onClick={onComplete}
+            className="px-16 py-6 bg-gradient-to-r from-primary to-secondary text-foreground text-2xl font-bold rounded-full hover:scale-105 transition-all hover:shadow-[0_0_40px_rgba(103,156,255,0.5)]"
+          >
+            继续探索
+          </button>
         </div>
       </div>
     );
   }
 
-  if (!currentDialogue) {
-    return null;
-  }
-
-  const isPlayerSpeaking = currentDialogue.isPlayer;
-  const speakerEmoji = isPlayerSpeaking ? character.emoji : '🎭';
+  if (!currentDialogue) return null;
 
   return (
     <div
-      className="w-full h-full flex flex-col p-12 animate-slide-in"
-      style={{ background: world.gradient }}
+      className="w-full h-full flex flex-col p-12 animate-fade-in"
+      style={{
+        backgroundImage: `url(${concept?.imageUrl})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <button
-          onClick={onBack}
-          className="flex items-center gap-3 text-2xl font-bold text-white hover:scale-105 transition-transform"
-        >
-          <ArrowLeft className="w-8 h-8" />
-          返回地图
-        </button>
+      <div className="absolute inset-0 bg-background/70 backdrop-blur-sm" />
 
-        <div className="bg-white/20 backdrop-blur-md rounded-2xl px-6 py-3 border-2 border-white/40">
-          <p className="text-xl text-white font-bold">
-            {currentIndex + 1} / {worldStories.length}
-          </p>
-        </div>
-      </div>
-
-      {/* Story Content */}
-      <div className="flex-1 flex items-center justify-center">
+      <div className="relative z-10 flex-1 flex items-center justify-center">
         <div className="w-full max-w-4xl">
+          {/* Progress */}
+          <div className="flex justify-center mb-8">
+            <div className="bg-card/90 backdrop-blur-sm rounded-full px-6 py-3 border border-border">
+              <span className="text-lg font-bold text-foreground">
+                {currentStep + 1} / {storyDialogues.length}
+              </span>
+            </div>
+          </div>
+
           {/* Dialogue Card */}
-          <div
-            className={cn(
-              'bg-card rounded-3xl p-8 shadow-2xl border-4 animate-slide-in',
-              isPlayerSpeaking ? 'border-primary' : 'border-secondary'
-            )}
-          >
-            <div className="flex items-start gap-6">
+          <div className="bg-card/95 backdrop-blur-md rounded-3xl p-10 border-2 border-primary/30 shadow-[0_8px_32px_rgba(0,0,0,0.3)] animate-slide-up">
+            <div className="flex items-start gap-8">
               {/* Avatar */}
               <div
                 className={cn(
-                  'flex-shrink-0 w-28 h-28 rounded-full flex items-center justify-center text-7xl border-6',
-                  isPlayerSpeaking ? 'border-primary' : 'border-secondary',
-                  currentIndex === 0 || isPlayerSpeaking ? 'animate-bounce-gentle' : ''
+                  'flex-shrink-0 w-28 h-28 rounded-full flex items-center justify-center text-7xl border-4',
+                  currentDialogue.isPlayer ? 'border-primary' : 'border-secondary'
                 )}
                 style={{
-                  backgroundColor: isPlayerSpeaking ? `${character.color}20` : '#E3F2FD',
+                  backgroundColor: currentDialogue.isPlayer
+                    ? character?.color + '20'
+                    : '#667eea20',
                 }}
               >
-                {speakerEmoji}
+                {currentDialogue.avatar}
               </div>
 
               {/* Dialogue */}
               <div className="flex-1">
                 <h3 className="text-3xl font-bold text-foreground mb-4">
-                  {currentDialogue.character}
+                  {currentDialogue.speaker}
                 </h3>
                 <p className="text-2xl text-foreground leading-relaxed">
                   {currentDialogue.text}
@@ -143,16 +155,20 @@ export const StoryExperience = ({
 
           {/* Next Button */}
           <div className="flex justify-center mt-8">
-            <AdventureButton
-              size="large"
+            <button
               onClick={handleNext}
-              className="min-w-[300px]"
+              className="group flex items-center gap-3 px-12 py-5 bg-gradient-to-r from-primary to-secondary text-foreground text-xl font-bold rounded-full hover:scale-105 transition-all hover:shadow-[0_0_40px_rgba(103,156,255,0.5)]"
             >
-              {currentIndex < worldStories.length - 1 ? '继续' : '完成探险'}
-            </AdventureButton>
+              <span>{currentStep < storyDialogues.length - 1 ? '继续' : '完成探险'}</span>
+              <ArrowRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
+            </button>
           </div>
         </div>
       </div>
     </div>
   );
 };
+
+function cn(...classes: (string | boolean | undefined)[]) {
+  return classes.filter(Boolean).join(' ');
+}

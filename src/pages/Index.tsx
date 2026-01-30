@@ -1,33 +1,64 @@
 import { useState } from 'react';
 import { CharacterSelection } from './CharacterSelection';
-import { WorldMap } from './WorldMap';
+import { ModeSelection } from './ModeSelection';
+import { TopicSelection } from './TopicSelection';
+import { WorldConceptsView } from './WorldConceptsView';
+import { CompanionSelection } from './CompanionSelection';
 import { StoryExperience } from './StoryExperience';
 
-type Screen = 'character-select' | 'world-map' | 'story';
+type Screen = 
+  | 'character-select'
+  | 'mode-select'
+  | 'topic-select'
+  | 'world-concepts'
+  | 'companion-select'
+  | 'story';
 
 const Index = () => {
   const [currentScreen, setCurrentScreen] = useState<Screen>('character-select');
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null);
-  const [selectedWorldId, setSelectedWorldId] = useState<string | null>(null);
+  const [selectedMode, setSelectedMode] = useState<'mystery-box' | 'exploration' | null>(null);
+  const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
+  const [selectedConceptId, setSelectedConceptId] = useState<string | null>(null);
+  const [selectedCompanionIds, setSelectedCompanionIds] = useState<string[]>([]);
 
   const handleCharacterSelect = (characterId: string) => {
     setSelectedCharacterId(characterId);
-    setCurrentScreen('world-map');
+    setCurrentScreen('mode-select');
   };
 
-  const handleWorldSelect = (worldId: string) => {
-    setSelectedWorldId(worldId);
+  const handleModeSelect = (mode: 'mystery-box' | 'exploration') => {
+    setSelectedMode(mode);
+    if (mode === 'mystery-box') {
+      // 盲盒模式：随机选择话题
+      const topics = ['interpersonal', 'financial', 'emotional', 'innovation', 'global', 'tech'];
+      const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+      setSelectedTopicId(randomTopic);
+      setCurrentScreen('world-concepts');
+    } else {
+      setCurrentScreen('topic-select');
+    }
+  };
+
+  const handleTopicSelect = (topicId: string) => {
+    setSelectedTopicId(topicId);
+    setCurrentScreen('world-concepts');
+  };
+
+  const handleConceptSelect = (conceptId: string) => {
+    setSelectedConceptId(conceptId);
+    setCurrentScreen('companion-select');
+  };
+
+  const handleStartAdventure = (companionIds: string[]) => {
+    setSelectedCompanionIds(companionIds);
     setCurrentScreen('story');
   };
 
   const handleStoryComplete = () => {
-    setSelectedWorldId(null);
-    setCurrentScreen('world-map');
-  };
-
-  const handleBackToMap = () => {
-    setSelectedWorldId(null);
-    setCurrentScreen('world-map');
+    setSelectedConceptId(null);
+    setSelectedCompanionIds([]);
+    setCurrentScreen('topic-select');
   };
 
   return (
@@ -36,16 +67,39 @@ const Index = () => {
         <CharacterSelection onCharacterSelect={handleCharacterSelect} />
       )}
 
-      {currentScreen === 'world-map' && selectedCharacterId && (
-        <WorldMap characterId={selectedCharacterId} onWorldSelect={handleWorldSelect} />
+      {currentScreen === 'mode-select' && (
+        <ModeSelection onModeSelect={handleModeSelect} />
       )}
 
-      {currentScreen === 'story' && selectedCharacterId && selectedWorldId && (
+      {currentScreen === 'topic-select' && (
+        <TopicSelection
+          onTopicSelect={handleTopicSelect}
+          onBack={() => setCurrentScreen('mode-select')}
+        />
+      )}
+
+      {currentScreen === 'world-concepts' && selectedTopicId && (
+        <WorldConceptsView
+          topicId={selectedTopicId}
+          onConceptSelect={handleConceptSelect}
+          onBack={() => setCurrentScreen('topic-select')}
+        />
+      )}
+
+      {currentScreen === 'companion-select' && selectedConceptId && (
+        <CompanionSelection
+          worldConceptId={selectedConceptId}
+          onStartAdventure={handleStartAdventure}
+          onBack={() => setCurrentScreen('world-concepts')}
+        />
+      )}
+
+      {currentScreen === 'story' && selectedCharacterId && selectedConceptId && (
         <StoryExperience
           characterId={selectedCharacterId}
-          worldId={selectedWorldId}
+          conceptId={selectedConceptId}
+          companionIds={selectedCompanionIds}
           onComplete={handleStoryComplete}
-          onBack={handleBackToMap}
         />
       )}
     </div>

@@ -1,31 +1,47 @@
 export interface Character {
   id: string;
   name: string;
-  emoji: string;
-  color: string;
+  avatar: string;
   description: string;
+  color: string;
 }
 
-export interface World {
+export interface GameMode {
+  id: 'mystery-box' | 'exploration';
+  name: string;
+  description: string;
+  icon: string;
+}
+
+export interface Topic {
   id: string;
   name: string;
-  emoji: string;
-  gradient: string;
   description: string;
-  lesson: string;
-  locked: boolean;
-  progress: number;
+  gradient: string;
+  icon: string;
+}
+
+export interface WorldConcept {
+  id: string;
+  topicId: string;
+  name: string;
+  description: string;
+  imageUrl: string;
+  scenario: string;
+}
+
+export interface Companion {
+  id: string;
+  name: string;
+  avatar: string;
+  personality: string;
+  skill: string;
 }
 
 export interface StoryDialogue {
   id: string;
-  character: string;
+  speaker: string;
+  avatar: string;
   text: string;
   isPlayer: boolean;
-}
-
-export interface Story {
-  worldId: string;
-  dialogues: StoryDialogue[];
-  currentIndex: number;
 }

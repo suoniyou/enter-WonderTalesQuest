@@ -5,53 +5,46 @@
 
 @layer base {
   :root {
-    /* Adventure Color Palette */
-    --primary: 36 85% 68%;
-    --primary-foreground: 36 85% 95%;
-    --primary-dark: 36 85% 35%;
+    /* Tech-Gaming Color Palette */
+    --primary: 217 91% 60%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 217 91% 70%;
     
-    --secondary: 200 85% 65%;
+    --secondary: 280 80% 55%;
     --secondary-foreground: 0 0% 100%;
     
-    --success: 140 75% 55%;
+    --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
     
-    --background: 36 60% 97%;
-    --foreground: 240 15% 18%;
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
     
-    --card: 0 0% 100%;
-    --card-foreground: 240 15% 18%;
+    --card: 217 33% 17%;
+    --card-foreground: 210 40% 98%;
     
-    --muted: 240 8% 97%;
-    --muted-foreground: 240 10% 65%;
+    --muted: 215 28% 17%;
+    --muted-foreground: 217 11% 65%;
     
-    --accent: 36 85% 95%;
-    --accent-foreground: 36 85% 35%;
+    --accent: 217 91% 60%;
+    --accent-foreground: 0 0% 100%;
     
-    --border: 240 10% 65%;
-    --input: 240 10% 65%;
-    --ring: 36 85% 68%;
+    --border: 215 28% 25%;
+    --input: 215 28% 25%;
+    --ring: 217 91% 60%;
     
-    --radius: 1.5rem;
+    --radius: 0.75rem;
     
-    /* Spacing */
-    --spacing-xs: 8px;
-    --spacing-sm: 16px;
-    --spacing-md: 24px;
-    --spacing-lg: 32px;
-    --spacing-xl: 48px;
+    /* Tech Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(217 91% 60%), hsl(280 80% 55%));
+    --gradient-tech: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-cyber: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --gradient-neural: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    --gradient-dark: linear-gradient(180deg, hsl(222 47% 11%) 0%, hsl(217 33% 17%) 100%);
     
-    /* Adventure Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-dark)));
-    --gradient-sky: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
-    --gradient-forest: linear-gradient(135deg, #86C232 0%, #61892F 100%);
-    --gradient-ocean: linear-gradient(135deg, #4FC3F7 0%, #0288D1 100%);
-    --gradient-castle: linear-gradient(135deg, #BA68C8 0%, #7B1FA2 100%);
-    
-    /* Shadows */
-    --shadow-button: 0 8px 24px rgba(255, 167, 38, 0.3);
-    --shadow-card: 0 4px 16px rgba(30, 31, 46, 0.08);
-    --shadow-hover: 0 16px 40px rgba(0, 0, 0, 0.12);
+    /* Shadows & Glows */
+    --shadow-glow: 0 0 40px rgba(103, 156, 255, 0.4);
+    --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.3);
+    --shadow-intense: 0 20px 60px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -62,7 +55,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Fredoka', 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   }
 }
 
@@ -74,21 +67,22 @@ body,
   overflow: hidden;
 }
 
-/* Adventure Animations */
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+/* Tech Gaming Animations */
+@keyframes glow-pulse {
+  0%, 100% { 
+    box-shadow: 0 0 20px rgba(103, 156, 255, 0.3),
+                0 0 40px rgba(103, 156, 255, 0.1);
+  }
+  50% { 
+    box-shadow: 0 0 40px rgba(103, 156, 255, 0.5),
+                0 0 80px rgba(103, 156, 255, 0.2);
+  }
 }
 
-@keyframes bounce-gentle {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
-
-@keyframes slide-in {
+@keyframes slide-up {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(30px);
   }
   to {
     opacity: 1;
@@ -96,23 +90,57 @@ body,
   }
 }
 
-@keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(255, 167, 38, 0.4); }
-  50% { box-shadow: 0 0 40px rgba(255, 167, 38, 0.6); }
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.animate-float {
-  animation: float 3s ease-in-out infinite;
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.animate-bounce-gentle {
-  animation: bounce-gentle 2s ease-in-out infinite;
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
 }
 
-.animate-slide-in {
-  animation: slide-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+.animate-glow-pulse {
+  animation: glow-pulse 2s ease-in-out infinite;
 }
 
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
+.animate-slide-up {
+  animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary));
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary-glow));
 }
