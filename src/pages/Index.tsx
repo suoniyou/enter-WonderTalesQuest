@@ -1,104 +1,130 @@
-import { useState } from 'react';
-import { CharacterSelection } from './CharacterSelection';
+import { useState, useEffect } from 'react';
+import { SplashScreen } from './SplashScreen';
+import { CharacterCreation } from './CharacterCreation';
+import { CharacterManagement } from './CharacterManagement';
 import { ModeSelection } from './ModeSelection';
 import { TopicSelection } from './TopicSelection';
-import { WorldConceptsView } from './WorldConceptsView';
-import { CompanionSelection } from './CompanionSelection';
 import { StoryExperience } from './StoryExperience';
+import { UserCharacter } from '@/types/adventure';
+import { topics } from '@/data/topics';
 
-type Screen = 
-  | 'character-select'
-  | 'mode-select'
-  | 'topic-select'
-  | 'world-concepts'
-  | 'companion-select'
+type Screen =
+  | 'splash'
+  | 'character-creation'
+  | 'character-management'
+  | 'mode-selection'
+  | 'topic-selection'
   | 'story';
 
 const Index = () => {
-  const [currentScreen, setCurrentScreen] = useState<Screen>('character-select');
-  const [selectedCharacterId, setSelectedCharacterId] = useState<string | null>(null);
-  const [selectedMode, setSelectedMode] = useState<'mystery-box' | 'exploration' | null>(null);
+  const [currentScreen, setCurrentScreen] = useState<Screen>('splash');
+  const [characters, setCharacters] = useState<UserCharacter[]>([]);
+  const [currentCharacter, setCurrentCharacter] = useState<UserCharacter | null>(null);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
-  const [selectedConceptId, setSelectedConceptId] = useState<string | null>(null);
-  const [selectedCompanionIds, setSelectedCompanionIds] = useState<string[]>([]);
 
-  const handleCharacterSelect = (characterId: string) => {
-    setSelectedCharacterId(characterId);
-    setCurrentScreen('mode-select');
+  // Load characters from localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem('infinity-characters');
+    if (saved) {
+      setCharacters(JSON.parse(saved));
+    }
+  }, []);
+
+  // Save characters to localStorage
+  const saveCharacter = (character: UserCharacter) => {
+    const updated = [...characters, character];
+    setCharacters(updated);
+    localStorage.setItem('infinity-characters', JSON.stringify(updated));
+  };
+
+  const handleSplashComplete = (isFirstTime: boolean) => {
+    if (isFirstTime || characters.length === 0) {
+      setCurrentScreen('character-creation');
+    } else {
+      setCurrentScreen('character-management');
+    }
+  };
+
+  const handleCharacterCreated = (character: UserCharacter) => {
+    saveCharacter(character);
+    setCurrentCharacter(character);
+    setCurrentScreen('mode-selection');
+  };
+
+  const handleCharacterSelected = (character: UserCharacter) => {
+    setCurrentCharacter(character);
+    setCurrentScreen('mode-selection');
+  };
+
+  const handleCreateNew = () => {
+    setCurrentScreen('character-creation');
+  };
+
+  const handleEditCharacter = (character: UserCharacter) => {
+    // TODO: Implement edit functionality
+    console.log('Edit character:', character);
   };
 
   const handleModeSelect = (mode: 'mystery-box' | 'exploration') => {
-    setSelectedMode(mode);
-    if (mode === 'mystery-box') {
-      // 盲盒模式：随机选择话题
-      const topics = ['interpersonal', 'financial', 'emotional', 'innovation', 'global', 'tech'];
-      const randomTopic = topics[Math.floor(Math.random() * topics.length)];
-      setSelectedTopicId(randomTopic);
-      setCurrentScreen('world-concepts');
+    if (mode === 'mystery-box' && currentCharacter) {
+      // Random topic based on user interests
+      const userInterests = currentCharacter.interests;
+      const relevantTopics = topics.filter((topic) =>
+        userInterests.some((interest) =>
+          topic.name.includes(interest) || topic.description.includes(interest)
+        )
+      );
+      const randomTopic =
+        relevantTopics.length > 0
+          ? relevantTopics[Math.floor(Math.random() * relevantTopics.length)]
+          : topics[Math.floor(Math.random() * topics.length)];
+
+      setSelectedTopicId(randomTopic.id);
+      setCurrentScreen('story');
     } else {
-      setCurrentScreen('topic-select');
+      setCurrentScreen('topic-selection');
     }
   };
 
   const handleTopicSelect = (topicId: string) => {
     setSelectedTopicId(topicId);
-    setCurrentScreen('world-concepts');
-  };
-
-  const handleConceptSelect = (conceptId: string) => {
-    setSelectedConceptId(conceptId);
-    setCurrentScreen('companion-select');
-  };
-
-  const handleStartAdventure = (companionIds: string[]) => {
-    setSelectedCompanionIds(companionIds);
     setCurrentScreen('story');
   };
 
   const handleStoryComplete = () => {
-    setSelectedConceptId(null);
-    setSelectedCompanionIds([]);
-    setCurrentScreen('topic-select');
+    setSelectedTopicId(null);
+    setCurrentScreen('mode-selection');
   };
 
   return (
     <div className="w-full h-full">
-      {currentScreen === 'character-select' && (
-        <CharacterSelection onCharacterSelect={handleCharacterSelect} />
+      {currentScreen === 'splash' && <SplashScreen onComplete={handleSplashComplete} />}
+
+      {currentScreen === 'character-creation' && (
+        <CharacterCreation onComplete={handleCharacterCreated} />
       )}
 
-      {currentScreen === 'mode-select' && (
+      {currentScreen === 'character-management' && (
+        <CharacterManagement
+          characters={characters}
+          onSelectCharacter={handleCharacterSelected}
+          onCreateNew={handleCreateNew}
+          onEditCharacter={handleEditCharacter}
+        />
+      )}
+
+      {currentScreen === 'mode-selection' && (
         <ModeSelection onModeSelect={handleModeSelect} />
       )}
 
-      {currentScreen === 'topic-select' && (
-        <TopicSelection
-          onTopicSelect={handleTopicSelect}
-          onBack={() => setCurrentScreen('mode-select')}
-        />
+      {currentScreen === 'topic-selection' && (
+        <TopicSelection onTopicSelect={handleTopicSelect} />
       )}
 
-      {currentScreen === 'world-concepts' && selectedTopicId && (
-        <WorldConceptsView
-          topicId={selectedTopicId}
-          onConceptSelect={handleConceptSelect}
-          onBack={() => setCurrentScreen('topic-select')}
-        />
-      )}
-
-      {currentScreen === 'companion-select' && selectedConceptId && (
-        <CompanionSelection
-          worldConceptId={selectedConceptId}
-          onStartAdventure={handleStartAdventure}
-          onBack={() => setCurrentScreen('world-concepts')}
-        />
-      )}
-
-      {currentScreen === 'story' && selectedCharacterId && selectedConceptId && (
+      {currentScreen === 'story' && currentCharacter && selectedTopicId && (
         <StoryExperience
-          characterId={selectedCharacterId}
-          conceptId={selectedConceptId}
-          companionIds={selectedCompanionIds}
+          userName={currentCharacter.name}
+          topicId={selectedTopicId}
           onComplete={handleStoryComplete}
         />
       )}

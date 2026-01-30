@@ -1,3 +1,13 @@
+export interface UserCharacter {
+  id: string;
+  name: string;
+  age: number;
+  gender: 'male' | 'female' | 'other';
+  interests: string[];
+  avatar?: string; // Base64 or URL
+  createdAt: string;
+}
+
 export interface Character {
   id: string;
   name: string;
@@ -44,4 +54,11 @@ export interface StoryDialogue {
   avatar: string;
   text: string;
   isPlayer: boolean;
+  background?: string;
+}
+
+export interface StoryPage {
+  id: number;
+  dialogue: StoryDialogue;
+  background: string;
 }
