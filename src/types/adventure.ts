@@ -38,6 +38,7 @@ export interface WorldConcept {
   description: string;
   imageUrl: string;
   scenario: string;
+  lesson: string;
 }
 
 export interface Companion {
@@ -46,6 +47,7 @@ export interface Companion {
   avatar: string;
   personality: string;
   skill: string;
+  color: string;
 }
 
 export interface StoryDialogue {

@@ -1,7 +1,11 @@
 import { StoryPage } from '@/types/adventure';
 
 // 为每个话题生成10页剧情
-export const generateStoryPages = (topicId: string, userName: string): StoryPage[] => {
+export const generateStoryPages = (
+  topicId: string,
+  userName: string,
+  conceptId: string
+): StoryPage[] => {
   const storyTemplates: Record<string, StoryPage[]> = {
     interpersonal: [
       {

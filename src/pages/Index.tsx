@@ -4,6 +4,8 @@ import { CharacterCreation } from './CharacterCreation';
 import { CharacterManagement } from './CharacterManagement';
 import { ModeSelection } from './ModeSelection';
 import { TopicSelection } from './TopicSelection';
+import { WorldConceptsView } from './WorldConceptsView';
+import { CompanionSelection } from './CompanionSelection';
 import { StoryExperience } from './StoryExperience';
 import { UserCharacter } from '@/types/adventure';
 import { topics } from '@/data/topics';
@@ -14,6 +16,8 @@ type Screen =
   | 'character-management'
   | 'mode-selection'
   | 'topic-selection'
+  | 'world-concepts'
+  | 'companion-selection'
   | 'story';
 
 const Index = () => {
@@ -21,6 +25,8 @@ const Index = () => {
   const [characters, setCharacters] = useState<UserCharacter[]>([]);
   const [currentCharacter, setCurrentCharacter] = useState<UserCharacter | null>(null);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
+  const [selectedConceptId, setSelectedConceptId] = useState<string | null>(null);
+  const [selectedCompanionIds, setSelectedCompanionIds] = useState<string[]>([]);
 
   // Load characters from localStorage
   useEffect(() => {
@@ -80,7 +86,7 @@ const Index = () => {
           : topics[Math.floor(Math.random() * topics.length)];
 
       setSelectedTopicId(randomTopic.id);
-      setCurrentScreen('story');
+      setCurrentScreen('world-concepts');
     } else {
       setCurrentScreen('topic-selection');
     }
@@ -88,11 +94,23 @@ const Index = () => {
 
   const handleTopicSelect = (topicId: string) => {
     setSelectedTopicId(topicId);
+    setCurrentScreen('world-concepts');
+  };
+
+  const handleConceptSelect = (conceptId: string) => {
+    setSelectedConceptId(conceptId);
+    setCurrentScreen('companion-selection');
+  };
+
+  const handleStartAdventure = (companionIds: string[]) => {
+    setSelectedCompanionIds(companionIds);
     setCurrentScreen('story');
   };
 
   const handleStoryComplete = () => {
     setSelectedTopicId(null);
+    setSelectedConceptId(null);
+    setSelectedCompanionIds([]);
     setCurrentScreen('mode-selection');
   };
 
@@ -121,10 +139,28 @@ const Index = () => {
         <TopicSelection onTopicSelect={handleTopicSelect} />
       )}
 
-      {currentScreen === 'story' && currentCharacter && selectedTopicId && (
+      {currentScreen === 'world-concepts' && selectedTopicId && (
+        <WorldConceptsView
+          topicId={selectedTopicId}
+          onConceptSelect={handleConceptSelect}
+          onBack={() => setCurrentScreen('topic-selection')}
+        />
+      )}
+
+      {currentScreen === 'companion-selection' && selectedConceptId && (
+        <CompanionSelection
+          worldConceptId={selectedConceptId}
+          onStartAdventure={handleStartAdventure}
+          onBack={() => setCurrentScreen('world-concepts')}
+        />
+      )}
+
+      {currentScreen === 'story' && currentCharacter && selectedTopicId && selectedConceptId && (
         <StoryExperience
           userName={currentCharacter.name}
           topicId={selectedTopicId}
+          conceptId={selectedConceptId}
+          companionIds={selectedCompanionIds}
           onComplete={handleStoryComplete}
         />
       )}

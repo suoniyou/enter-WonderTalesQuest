@@ -1,27 +1,40 @@
 import { useState, useEffect } from 'react';
 import { generateStoryPages } from '@/data/storyPages';
 import { topics } from '@/data/topics';
+import { worldConcepts } from '@/data/worldConcepts';
 import { ArrowRight, Award } from 'lucide-react';
 
 interface StoryExperienceProps {
   userName: string;
   topicId: string;
+  conceptId: string;
+  companionIds: string[];
   onComplete: () => void;
 }
 
-export const StoryExperience = ({ userName, topicId, onComplete }: StoryExperienceProps) => {
+export const StoryExperience = ({
+  userName,
+  topicId,
+  conceptId,
+  companionIds,
+  onComplete,
+}: StoryExperienceProps) => {
   const [currentPage, setCurrentPage] = useState(0);
   const [showEnding, setShowEnding] = useState(false);
-  const [storyPages, setStoryPages] = useState(() => generateStoryPages(topicId, userName));
+  const [storyPages, setStoryPages] = useState(() =>
+    generateStoryPages(topicId, userName, conceptId)
+  );
 
   const topic = topics.find((t) => t.id === topicId);
+  const allConcepts = Object.values(worldConcepts).flat();
+  const worldConcept = allConcepts.find((c) => c.id === conceptId);
   const currentStory = storyPages[currentPage];
 
   useEffect(() => {
-    setStoryPages(generateStoryPages(topicId, userName));
+    setStoryPages(generateStoryPages(topicId, userName, conceptId));
     setCurrentPage(0);
     setShowEnding(false);
-  }, [topicId, userName]);
+  }, [topicId, userName, conceptId]);
 
   const handleNext = () => {
     if (currentPage < storyPages.length - 1) {
@@ -33,20 +46,11 @@ export const StoryExperience = ({ userName, topicId, onComplete }: StoryExperien
 
   // Ending screen with moral
   if (showEnding) {
-    const morals: Record<string, string> = {
-      interpersonal: '真正的友谊建立在倾听、理解和相互支持之上。珍惜每一个朋友，用心去维护这份珍贵的关系。',
-      financial: '金钱是工具，不是目的。学会储蓄和规划，用智慧管理财富，让金钱为梦想服务。',
-      emotional: '情绪是我们的朋友，不是敌人。学会认识和表达情绪，用健康的方式调节心情。',
-      innovation: '创新源于好奇心和想象力。勇于尝试新想法，不怕失败，每次尝试都是成长。',
-      global: '世界因多样而美丽。尊重不同文化，保持开放心态，成为世界公民。',
-      tech: '科技改变生活，但人性永恒。学会使用科技，但不要被科技控制，保持独立思考。',
-    };
-
     return (
       <div
         className="w-full h-full flex flex-col items-center justify-center p-12 animate-fade-in relative"
         style={{
-          backgroundImage: `url(${storyPages[storyPages.length - 1].background})`,
+          backgroundImage: `url(${worldConcept?.imageUrl})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
@@ -64,15 +68,23 @@ export const StoryExperience = ({ userName, topicId, onComplete }: StoryExperien
 
           <div className="text-8xl mb-8">{topic?.icon}</div>
 
-          <h2 className="text-4xl font-bold text-primary mb-6">故事的寓意</h2>
+          <h2 className="text-5xl font-bold text-foreground mb-4">{worldConcept?.name}</h2>
 
-          <p className="text-2xl text-foreground leading-relaxed mb-12 px-8">
-            {morals[topicId] || morals.interpersonal}
+          <h3 className="text-3xl font-bold text-primary mb-6">故事的寓意</h3>
+
+          <p className="text-2xl text-foreground leading-relaxed mb-8 px-8">
+            {worldConcept?.lesson}
           </p>
+
+          <div className="bg-primary/10 border-2 border-primary/30 rounded-2xl p-6 mb-8">
+            <p className="text-lg text-muted-foreground">
+              你和 <span className="text-primary font-bold">{companionIds.length}</span> 位同伴一起完成了这次探险
+            </p>
+          </div>
 
           <div className="inline-block px-8 py-4 bg-primary/20 rounded-full mb-12">
             <p className="text-xl text-primary font-medium">
-              恭喜 {userName} 完成了《{topic?.name}》的探险！
+              恭喜 {userName} 完成了《{worldConcept?.name}》的探险！
             </p>
           </div>
 
